@@ -102,7 +102,13 @@ lemma IsAUnit.mul {x y : R} (hx : IsAUnit x) (hy : IsAUnit y) : IsAUnit (x * y) 
   sorry
 
 noncomputable instance groupUnits : Group {x : R // IsAUnit x} :=
-  sorry
+  {
+    mul x y := ⟨x.1 * y.1, x.2.mul y.2⟩
+    mul_assoc := by
+      intro a b c
+      ext
+      apply mul_assoc
+  }
 
 -- you have the correct group structure if this is true by `rfl`
 lemma aux (x y : {x : R // IsAUnit x}) : (↑(x * y) : R) = ↑x * ↑y := by sorry
@@ -122,18 +128,10 @@ section conjugate
 /- Define the conjugate of a subgroup, as the elements of the form `xhx⁻¹` for `h ∈ H`. -/
 def conjugate (x : G) (H : Subgroup G) : Subgroup G :=
   {
-  carrier := {x * h * x⁻¹ | h ∈ H}
-  mul_mem' a b := by
-    obtain ⟨y, hy, hya⟩ := a
-    obtain ⟨y', hy', hy'b⟩ := b
-    simp [← hya, ← hy'b, mul_mem hy hy']
-  one_mem' := by simp
-  inv_mem' {g} hg := by
-    obtain ⟨y, hy, hyg⟩ := hg
-    use y⁻¹
-    refine ⟨inv_mem hy, ?_⟩
-    rw [← hyg]
-    group
+  carrier := sorry
+  mul_mem' a b := by sorry
+  one_mem' := by sorry
+  inv_mem' {g} hg := by sorry
   }
 
 -- Characterise normal subgroups in terms of your definition.
@@ -159,14 +157,11 @@ example {H : Subgroup G} : H.Normal ↔ ∀ x, conjugate x H = H := by
 a group acts on its own subgroups by conjugation. -/
 
 lemma conjugate_one (H : Subgroup G) : conjugate 1 H = H := by
-  ext x
-  simp [conjugate]
+  sorry
 
 lemma conjugate_mul (x y : G) (H : Subgroup G) :
     conjugate (x * y) H = conjugate x (conjugate y H) := by
-  ext x
-  simp [conjugate]
-  group
+  sorry
 
 end conjugate
 
@@ -182,24 +177,10 @@ variable {G : AddSubgroup ℚ}
 -- In the proof we will consider the following subgroup, consisting of all `n`-fold multiples
 -- of rational numbers.
 -- THIS
-def multiple (n : ℕ) : AddSubgroup ℚ :=
-  -- sorry
-  {
-  carrier := {n * q | q : ℚ}
-  add_mem' x y := by
-    obtain ⟨a, h, rfl⟩ := x
-    obtain ⟨b, h, rfl⟩ := y
-    use a + b
-    linarith
-  zero_mem' := by use 0; simp
-  neg_mem' x := by
-    obtain ⟨a, h, rfl⟩ := x
-    use -a
-    linarith
-  }
+def multiple (n : ℕ) : AddSubgroup ℚ := by sorry
 
 -- If your definition above is correct, this proof is true by rfl.
-lemma mem_multiple_iff (n : ℕ) (q : ℚ) : q ∈ multiple n ↔ ∃ r, n * r = q := by rfl
+lemma mem_multiple_iff (n : ℕ) (q : ℚ) : q ∈ multiple n ↔ ∃ r, n * r = q := by sorry
 
 -- The next lemma is a general fact from group theory: use mathlib to find the right lemma.
 -- Hint: it's similar to `Subgroup.pow_index_mem`.
@@ -208,27 +189,18 @@ lemma mem_multiple_iff (n : ℕ) (q : ℚ) : q ∈ multiple n ↔ ∃ r, n * r =
 #check AddSubgroup.nsmul_index_mem
 
 lemma step1 {n : ℕ} (hG : G.index = n) (q : ℚ) : n • q ∈ G := by
-  rw [← hG]
-  exact AddSubgroup.nsmul_index_mem G q
+  sorry
 
 lemma step2 {n : ℕ} (hG : G.index = n) : multiple n ≤ G := by
-  intro x ⟨q, hqx⟩
-  rw [← hqx]
-  apply step1 hG
+  sorry
 
 lemma step3 {n : ℕ} (hn : n ≠ 0) : multiple n = ⊤ := by
-  ext q
-  simp [multiple]
-  use q / n
-  field_simp
+  sorry
 
 -- The goal of this exercise: (ℚ, +) has no non-trivial subgroups of finite index.
 -- THIS
 example (hG : G.index ≠ 0) : G = ⊤ := by
-  apply le_antisymm
-  · simp
-  · rw [← step3 hG]
-    exact step2 rfl
+  sorry
 
 end
 
@@ -244,7 +216,6 @@ fact from the library. A proof sketch is given, and the following results will b
 variable (p : ℕ) [hp : Fact p.Prime] (R : Type*) [CommRing R] [CharP R p]
 open Nat Finset
 
--- THIS
 lemma add_pow_eq_pow_add_pow (x y : R) : (x + y) ^ p = x ^ p + y ^ p := by
   have hp' : p.Prime := hp.out
   have range_eq_insert_Ioo : range p = insert 0 (Ioo 0 p) := by
