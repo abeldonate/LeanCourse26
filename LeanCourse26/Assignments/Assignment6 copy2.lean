@@ -17,7 +17,6 @@ public import Mathlib.Tactic.Group
 -/
 
 
-/-! # Exercises to hand in -/
 
 variable {G H K : Type*} [Group G] [Group H] [Group K]
 open Subgroup
@@ -183,6 +182,10 @@ example { x y : ℝ} (h : x ≤ y) : ¬y ≤ x → x ≠ y := by
   contrapose!
   rintro ⟨rfl⟩
   assumption
+
+
+
+/-! # Exercises to hand in -/
 
 section conjugate
 

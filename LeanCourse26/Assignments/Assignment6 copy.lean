@@ -128,10 +128,18 @@ section conjugate
 /- Define the conjugate of a subgroup, as the elements of the form `xhx⁻¹` for `h ∈ H`. -/
 def conjugate (x : G) (H : Subgroup G) : Subgroup G :=
   {
-  carrier := sorry
-  mul_mem' a b := by sorry
-  one_mem' := by sorry
-  inv_mem' {g} hg := by sorry
+  carrier := {x * h * x ⁻¹ | h ∈ H}
+  mul_mem' a b := by
+    obtain ⟨a, ha, rfl⟩ := a
+    obtain ⟨b, hb, rfl⟩ := b
+    simp
+    exact mul_mem ha hb
+  one_mem' := by simp
+  inv_mem' {g} hg := by
+    obtain ⟨h, hh, rfl⟩ := hg
+    simp
+    use h⁻¹
+    exact ⟨inv_mem hh, by group⟩
   }
 
 -- Characterise normal subgroups in terms of your definition.
@@ -157,11 +165,14 @@ example {H : Subgroup G} : H.Normal ↔ ∀ x, conjugate x H = H := by
 a group acts on its own subgroups by conjugation. -/
 
 lemma conjugate_one (H : Subgroup G) : conjugate 1 H = H := by
-  sorry
+  ext
+  simp [conjugate]
 
 lemma conjugate_mul (x y : G) (H : Subgroup G) :
     conjugate (x * y) H = conjugate x (conjugate y H) := by
-  sorry
+  ext
+  simp [conjugate]
+  group
 
 end conjugate
 
@@ -177,10 +188,24 @@ variable {G : AddSubgroup ℚ}
 -- In the proof we will consider the following subgroup, consisting of all `n`-fold multiples
 -- of rational numbers.
 -- THIS
-def multiple (n : ℕ) : AddSubgroup ℚ := by sorry
+def multiple (n : ℕ) : AddSubgroup ℚ :=
+{
+  carrier := {n * q | q : ℚ}
+  add_mem' a b := by
+    obtain ⟨a, ha, rfl⟩ := a
+    obtain ⟨b, hb, rfl⟩ := b
+    use a + b
+    linarith
+  zero_mem' := by simp
+  neg_mem' x := by
+    obtain ⟨x, hx, rfl⟩ := x
+    simp
+    use -x
+    linarith
+}
 
 -- If your definition above is correct, this proof is true by rfl.
-lemma mem_multiple_iff (n : ℕ) (q : ℚ) : q ∈ multiple n ↔ ∃ r, n * r = q := by sorry
+lemma mem_multiple_iff (n : ℕ) (q : ℚ) : q ∈ multiple n ↔ ∃ r, n * r = q := by rfl
 
 -- The next lemma is a general fact from group theory: use mathlib to find the right lemma.
 -- Hint: it's similar to `Subgroup.pow_index_mem`.
@@ -189,18 +214,28 @@ lemma mem_multiple_iff (n : ℕ) (q : ℚ) : q ∈ multiple n ↔ ∃ r, n * r =
 #check AddSubgroup.nsmul_index_mem
 
 lemma step1 {n : ℕ} (hG : G.index = n) (q : ℚ) : n • q ∈ G := by
-  sorry
+  rw [← hG]
+  exact AddSubgroup.nsmul_index_mem G q
 
 lemma step2 {n : ℕ} (hG : G.index = n) : multiple n ≤ G := by
-  sorry
+  intro x ⟨y, hy⟩
+  rw [← hy]
+  apply step1 hG
 
 lemma step3 {n : ℕ} (hn : n ≠ 0) : multiple n = ⊤ := by
-  sorry
+  ext q
+  simp [multiple]
+  use q / n
+  field
+
 
 -- The goal of this exercise: (ℚ, +) has no non-trivial subgroups of finite index.
 -- THIS
 example (hG : G.index ≠ 0) : G = ⊤ := by
-  sorry
+  apply le_antisymm
+  · simp
+  · rw [← step3 hG]
+    exact step2 rfl
 
 end
 
@@ -219,7 +254,7 @@ open Nat Finset
 lemma add_pow_eq_pow_add_pow (x y : R) : (x + y) ^ p = x ^ p + y ^ p := by
   have hp' : p.Prime := hp.out
   have range_eq_insert_Ioo : range p = insert 0 (Ioo 0 p) := by
-    ext (_|_) <;> simp [hp'.pos]
+    ext ⟨_,_⟩ <;> simp [hp'.pos]
   have dvd_choose : ∀ i ∈ Ioo 0 p, p ∣ Nat.choose p i := by
     intro i hi
     simp at hi
